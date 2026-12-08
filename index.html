@@ -5,71 +5,158 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rule-Based Chatbot</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="./static/style.css">
 </head>
+
 <body>
 
     <div class="container">
-        <h1>🤖 Rule-Based Chatbot</h1>
-        <p>Your Friendly Chat Assistant</p>
 
-        <div id="chat-box">
-            <div class="bot-message">
+        <div class="header">
+            <div class="robot">🤖</div>
+            <h1>Rule-Based Chatbot</h1>
+            <p>Your Friendly Chat Assistant</p>
+        </div>
+
+        <div class="chat-box" id="chat-box">
+            <div class="message bot-message">
                 Hello! Welcome to my chatbot. How can I help you?
             </div>
         </div>
 
         <div class="input-area">
-            <input type="text" id="message" placeholder="Type your message...">
+            <input
+                type="text"
+                id="message"
+                placeholder="Type your message..."
+                autocomplete="off"
+            >
             <button onclick="sendMessage()">Send</button>
         </div>
 
-        <button class="clear-btn" onclick="clearChat()">Clear Chat</button>
+        <button class="clear-btn" onclick="clearChat()">
+            Clear Chat
+        </button>
+
+        <div class="footer">
+            Made with ❤️ using HTML, CSS and JavaScript
+        </div>
+
     </div>
 
-    <script>
-        async function sendMessage() {
-            const input = document.getElementById("message");
-            const message = input.value.trim();
+<script>
 
-            if (!message) return;
+function getResponse(message) {
 
-            addMessage("You: " + message, "user-message");
-            input.value = "";
+    let user = message.toLowerCase().trim();
 
-            try {
-                const response = await fetch("/get_response", {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({message: message})
-                });
+    if (["hi", "hello", "hey"].includes(user)) {
+        return "Hello! How can I help you?";
+    }
 
-                const data = await response.json();
-                addMessage("Bot: " + data.response, "bot-message");
+    else if (user.includes("good morning")) {
+        return "Good morning! Have a wonderful day!";
+    }
 
-            } catch (error) {
-                addMessage("Bot: Something went wrong.", "bot-message");
-            }
-        }
+    else if (user.includes("good afternoon")) {
+        return "Good afternoon! How are you?";
+    }
 
-        function addMessage(message, className) {
-            const chatBox = document.getElementById("chat-box");
-            const div = document.createElement("div");
-            div.className = className;
-            div.textContent = message;
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
+    else if (user.includes("good night")) {
+        return "Good night! Sweet dreams!";
+    }
 
-        function clearChat() {
-            document.getElementById("chat-box").innerHTML =
-                '<div class="bot-message">Hello! Welcome back!</div>';
-        }
+    else if (user.includes("joke")) {
+        return "Why don't scientists trust atoms? Because they make up everything!";
+    }
 
-        document.getElementById("message").addEventListener("keydown", function(event) {
-            if (event.key === "Enter") sendMessage();
-        });
-    </script>
+    else if (user.includes("weather")) {
+        return "I cannot fetch live weather, but it's always sunny here!";
+    }
+
+    else if (user.includes("time")) {
+        return "Sorry, I cannot check the live time.";
+    }
+
+    else if (user.includes("how are you")) {
+        return "I am fine! Thank you for asking.";
+    }
+
+    else if (user.includes("i am fine") || user.includes("im fine")) {
+        return "That's great! What can I do for you?";
+    }
+
+    else if (user.includes("happy")) {
+        return "That's wonderful! Keep smiling!";
+    }
+
+    else if (user.includes("thank")) {
+        return "You're welcome!";
+    }
+
+    else if (user.includes("your name")) {
+        return "I am a Rule-Based Chatbot.";
+    }
+
+    else if (["bye", "goodbye", "see you"].includes(user)) {
+        return "Goodbye! Have a nice day!";
+    }
+
+    else {
+        return "Sorry, I don't understand. Can you try again?";
+    }
+}
+
+function addMessage(message, className) {
+
+    const chatBox = document.getElementById("chat-box");
+
+    const div = document.createElement("div");
+
+    div.className = "message " + className;
+
+    div.textContent = message;
+
+    chatBox.appendChild(div);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function sendMessage() {
+
+    const input = document.getElementById("message");
+
+    const message = input.value.trim();
+
+    if (message === "") return;
+
+    addMessage("You: " + message, "user-message");
+
+    input.value = "";
+
+    const response = getResponse(message);
+
+    setTimeout(function() {
+        addMessage("Bot: " + response, "bot-message");
+    }, 400);
+}
+
+function clearChat() {
+
+    document.getElementById("chat-box").innerHTML =
+        '<div class="message bot-message">Hello! Welcome back! How can I help you?</div>';
+
+}
+
+document.getElementById("message").addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+
+});
+
+</script>
 
 </body>
 </html>
